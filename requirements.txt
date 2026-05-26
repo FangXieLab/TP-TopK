@@ -1,0 +1,5 @@
+torch>=2.0
+torchvision>=0.15
+numpy>=1.23
+opacus>=1.4
+backpack-for-pytorch>=1.6

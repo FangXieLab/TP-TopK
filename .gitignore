@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Local environments
+.venv/
+venv/
+.env
+
+# Data and outputs
+data/
+datasets/
+runners/data/
+runners/**/data/
+results/
+logs/
+checkpoints/
+phase1_cache/
+wandb/
+tensorboard/
+
+# Large/generated artifacts
+*.pt
+*.pth
+*.ckpt
+*.pkl
+*.npz
+*.npy
+
+# OS/editor
+.DS_Store
+.vscode/
+.idea/

@@ -1,50 +1,158 @@
-# AdaDPIGU
+# TP-TopK DP-SGD
 
-This repository provides the official implementation of the paper:  
-**AdaDPIGU: Differentially Private SGD with Adaptive Clipping and Importance-Based Gradient Updates for Deep Neural Networks**.
+Code for **When Do Fewer Coordinates Suffice in DP-SGD?**
 
----
+This repository keeps the main execution path needed to run the paper's five controlled DP variants. It excludes plotting-only scripts, generated results, local caches, checkpoints, and development notes.
+
+## Included methods
+
+| Method | Runner | Role |
+|---|---|---|
+| `DP-SGD` | `runners/train_two_phase_topk.py` | dense DP-SGD baseline |
+| `TP-Rand` | `runners/train_two_phase_topk.py` | two-phase random-support baseline |
+| `TP-TopK` | `runners/train_two_phase_topk.py` | two-phase learned-support method |
+| `ON-Rand` | `runners/train_online.py` | online random-support ablation |
+| `ON-TopK` | `runners/train_online.py` | online learned-support ablation |
+
+Use the method names shown above with `scripts/run_method.py`.
+
+## Layout
+
+```text
+tp-topk-dpsgd/
+├── configs/main/              # main-table dataset settings for reference
+├── rs_core5/                  # shared privacy, masking, result, model, and IO utilities
+├── runners/                   # preserved training runners
+├── scripts/                   # experiment entry points
+├── README.md
+├── requirements.txt
+└── pyproject.toml
+```
+
+## Data and output flow
+
+```text
+Paper method name
+  → scripts/run_method.py
+    ✅ maps paper names to internal runner methods
+
+scripts/run_method.py
+  → runners/train_two_phase_topk.py / runners/train_online.py
+    ✅ executes DP-SGD, TP-Rand, TP-TopK, ON-Rand, ON-TopK
+
+runner output
+  → raw CSV
+    ✅ stores per-run epsilon, delta, sigma, seed, active rate, and accuracy
+
+raw CSV
+  → unified_results.csv
+    ✅ normalizes all methods into one schema
+
+unified_results.csv
+  → summary.csv
+    ✅ aggregates mean/std over seeds
+```
+
+```text
+local dataset
+  → data/
+    ❌ not committed
+
+training outputs
+  → results/
+    ❌ not committed by default
+
+phase-1 cache
+  → phase1_cache/
+    ❌ not committed
+
+model checkpoints
+  → checkpoints/
+    ❌ not committed
+```
 
 ## Installation
 
-**Requirements:**  
-- Python 3.8 or above  
-- Linux system, CUDA 11.0 recommended
+Python 3.10+ is recommended.
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/FangXieLab/AdaDPIGU.git
-   cd adadpigu
-2. **Install dependencies:**
-    ```bash
-    pip install -r requirements.txt
-    ```
-# Environment
-This code is tested on Linux system with CUDA version 11.0
+```bash
+conda create -n tp-topk python=3.10 -y
+conda activate tp-topk
+pip install -r requirements.txt
+pip install -e .
+```
 
-To run the source code, please first install the following packages:
-```
-torch>=2.0.0
-torchvision>=0.15.0
-backpack-for-pytorch>=1.7.0
-opacus>=1.5.0
-numpy>=1.21.0
-scipy>=1.7.0
-matplotlib>=3.5.0
-pandas>=1.3.0
-tqdm>=4.0.0
-```
-## Quick Start
+## Quick static check
 
-Below are example commands for reproducing the experimental results on MNIST, FMNIST, and CIFAR-10:
+```bash
+python -m compileall .
+python scripts/run_method.py --method TP-TopK --outdir /tmp/tp_topk_dry --dry-run
+```
 
-### MNIST
+## Smoke run
+
+Set `DOWNLOAD_DATA=1` to let torchvision download supported datasets.
+
+```bash
+DOWNLOAD_DATA=1 DATA_DIR=./data OUTDIR=results/smoke bash scripts/run_smoke.sh
 ```
-python main.py --dataset mnist  --private --eps 4 --delta 1e-5 --sess adadpigu_mnist
+
+## Main controlled comparison
+
+Example CIFAR-10 run for the five methods with matched settings:
+
+```bash
+DATASET=cifar10 \
+DATA_DIR=/path/to/cifar10 \
+OUTDIR=results/core5 \
+SEEDS="0 1 2" \
+EPS=8 \
+EPOCHS=90 \
+PHASE1_EPOCHS=27 \
+ACTIVE_RATE=0.4 \
+bash scripts/run_core5_sweep.sh
 ```
+
+Outputs:
+
+```text
+results/core5/raw/*.csv
+results/core5/unified_results.csv
+results/core5/summary.csv
 ```
-python main.py --dataset fmnist  --private --eps 4 --delta 1e-5 --sess adadpigu_fmnist
+
+## Single-method interface
+
+```bash
+python scripts/run_method.py \
+  --method TP-TopK \
+  --dataset cifar10 \
+  --path-to-data /path/to/cifar10 \
+  --outdir results/tp_topk \
+  --seed 0 \
+  --epochs 90 \
+  --phase1-epochs 27 \
+  --active-rate 0.4 \
+  --eps 8 \
+  --delta 1e-5
 ```
+
+Supported method names:
+
+```text
+DP-SGD, TP-Rand, TP-TopK, ON-Rand, ON-TopK
 ```
-python main.py --dataset cifar10  --private --eps 4 --delta 1e-5 --sess adadpigu_cifar10
-```
+
+## Privacy accounting notes
+
+All DP methods are run under the requested target `(epsilon, delta)` setting. For two-phase methods, Phase 1 and Phase 2 RDP histories are composed. The warm-up checkpoint, coordinate scores, selected support, and mask are post-processing of DP warm-up outputs and are not charged as separate privacy mechanisms.
+
+## Excluded from this repository
+
+- Tests and developer-only validation files
+- Plotting scripts and post-hoc figure-generation scripts
+- Hyperparameter search inventories
+- Local datasets
+- Generated results
+- Phase-1 caches
+- Model checkpoints

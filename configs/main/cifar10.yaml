@@ -1,0 +1,27 @@
+# Main-table CIFAR-10 settings from results/real_experiment_settings.md.
+dataset: cifar10
+model: dpcnn
+epochs: 90
+phase1_epochs: 27
+phase1_eps_frac: 0.3
+batchsize: 1000
+batch_partitions: 2
+max_microbatch_size: 256
+test_batchsize: 2000
+num_workers: 4
+sampling_scheme: poisson
+clip: 2.0
+lr: 0.05
+momentum: 0.9
+active_rate: 0.4
+initial_active_rate: 1.0
+delta: 1e-5
+accountant: rdp
+eps_list: [1, 3, 8]
+seeds: [0, 1, 2]
+methods:
+  - DP-SGD
+  - "TP-Rand"
+  - "TP-TopK"
+  - ON-Rand
+  - ON-TopK
