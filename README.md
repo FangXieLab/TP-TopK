@@ -34,42 +34,24 @@ tp-topk-dpsgd/
 ```text
 Paper method name
   → scripts/run_method.py
-    ✅ maps paper names to internal runner methods
+    maps paper names to training entry points
 
 scripts/run_method.py
   → runners/train_two_phase_topk.py / runners/train_online.py
-    ✅ executes DP-SGD, TP-Rand, TP-TopK, ON-Rand, ON-TopK
+    runs DP-SGD, TP-Rand, TP-TopK, ON-Rand, and ON-TopK
 
 runner output
   → raw CSV
-    ✅ stores per-run epsilon, delta, sigma, seed, active rate, and accuracy
+    stores per-run epsilon, delta, sigma, seed, active ratio, and accuracy
 
 raw CSV
   → unified_results.csv
-    ✅ normalizes all methods into one schema
+    normalizes all methods into one schema
 
 unified_results.csv
   → summary.csv
-    ✅ aggregates mean/std over seeds
-```
+    aggregates mean/std over seeds
 
-```text
-local dataset
-  → data/
-    ❌ not committed
-
-training outputs
-  → results/
-    ❌ not committed by default
-
-phase-1 cache
-  → phase1_cache/
-    ❌ not committed
-
-model checkpoints
-  → checkpoints/
-    ❌ not committed
-```
 
 ## Installation
 
